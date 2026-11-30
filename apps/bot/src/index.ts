@@ -7,7 +7,8 @@ import { commandScope } from '@nagi/shared';
 import { getBotEnv } from './config/env';
 import { loadCommands } from './handlers/load-commands';
 import { createDiscordRegistryApi } from './handlers/sync-commands';
-import { handleInteraction } from './handlers/interaction';
+import { routeInteraction } from './handlers/router';
+import { startReminderWorker } from './services/reminders';
 import { startSyncWorker } from './services/sync-worker';
 import { startGuildRegistry } from './services/guild-registry';
 import { errorDetails, log } from './utils/logger';
@@ -25,12 +26,15 @@ async function main() {
   const shutdownSignal = new AbortController();
   let worker: ReturnType<typeof startSyncWorker> | undefined = undefined;
   let guildRegistry: ReturnType<typeof startGuildRegistry> | undefined;
+  let reminders: ReturnType<typeof startReminderWorker> | undefined;
   let stopping = false;
   async function shutdown(exitCode: number) {
     if (stopping) return;
     stopping = true;
     shutdownSignal.abort();
+    const stoppingReminders = reminders?.stop();
     client.destroy();
+    await stoppingReminders;
     if (guildRegistry) await guildRegistry.stop();
     if (worker) await worker.stop();
     process.exitCode = exitCode;
@@ -68,15 +72,16 @@ async function main() {
     return;
   }
   client.on(Events.InteractionCreate, (interaction) => {
-    if (!interaction.isChatInputCommand()) return;
-    const interactionScope = interaction.commandGuildId
-      ? `guild:${interaction.commandGuildId}`
-      : 'global';
-    if (interactionScope !== scope) return;
-    void handleInteraction(
+    void routeInteraction(
       interaction,
       registry,
-      { client, db, applicationId: env.DISCORD_APPLICATION_ID, scope },
+      {
+        client,
+        db,
+        applicationId: env.DISCORD_APPLICATION_ID,
+        scope,
+        appUrl: env.NEXT_PUBLIC_APP_URL,
+      },
       env.NAGI_OWNER_DISCORD_IDS,
     ).catch((error) => log('interaction.ack.failed', errorDetails(error)));
   });
@@ -93,6 +98,13 @@ async function main() {
       env.DISCORD_APPLICATION_ID,
       env.DISCORD_BOT_TOKEN,
     );
+    reminders = startReminderWorker({
+      client,
+      db,
+      applicationId: env.DISCORD_APPLICATION_ID,
+      scope,
+      appUrl: env.NEXT_PUBLIC_APP_URL,
+    });
   });
   client.on(Events.Error, (error) => log('discord.error', errorDetails(error)));
   client.on(Events.ShardDisconnect, () => log('discord.disconnected'));

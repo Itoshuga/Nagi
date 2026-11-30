@@ -1,3 +1,4 @@
+import { chronologicalTripItems } from '@nagi/shared';
 import { preservedPlaceSource } from '@nagi/database/trip-places';
 import type { TripPlanItem, TripPlanStop, TripPlannerDay } from '@nagi/database';
 import type { TripEdit, TripResult, TripPlaceReference } from '@nagi/shared';
@@ -80,31 +81,6 @@ export function unavailableTripEntry(item: TripPlanItem | TripPlanStop): TripDet
 }
 // Preserve explicit positions for visits without a clock. Timed visits remain
 // chronological; unscheduled visits travel with their next timed neighbour.
-const chronologicalTripItems = (items: TripPlanItem[]) => {
-  if (items.some((i) => !Number.isFinite(i.sort_order)))
-    return [...items].sort(
-      (a, b) =>
-        (a.start_time ? timeMinutes(a.start_time) : 1440) -
-        (b.start_time ? timeMinutes(b.start_time) : 1440),
-    );
-  const positioned = [...items].sort((a, b) => a.sort_order - b.sort_order);
-  const groups = new Map<string | null, TripPlanItem[]>();
-  let anchor: string | null = null;
-  for (let i = positioned.length - 1; i >= 0; i--) {
-    const item = positioned[i]!;
-    if (item.start_time) anchor = item.id;
-    else {
-      const group = groups.get(anchor) ?? [];
-      group.push(item);
-      groups.set(anchor, group);
-    }
-  }
-  for (const group of groups.values()) group.reverse();
-  const timed = positioned
-    .filter((i) => i.start_time)
-    .sort((a, b) => timeMinutes(a.start_time!) - timeMinutes(b.start_time!));
-  return [...timed.flatMap((i) => [...(groups.get(i.id) ?? []), i]), ...(groups.get(null) ?? [])];
-};
 export const visibleTripItems = (plan: Pick<TripPlan, 'days' | 'items'>, day: DaySelection) =>
   day === 'all'
     ? [

@@ -95,11 +95,43 @@ describe('Automatic command loading', () => {
     const registry = await loadCommands(
       fileURLToPath(new URL('../apps/bot/src/commands/', import.meta.url)),
     );
-    expect([...registry.enabled.keys()].sort()).toEqual(['help', 'ping', 'status']);
+    expect([...registry.enabled.keys()].sort()).toEqual([
+      'help',
+      'ping',
+      'place',
+      'status',
+      'trip',
+    ]);
     expect(registry.enabled.get('status')?.adminOnly).toBe(true);
   });
 });
 describe('Discord registry reconciliation', () => {
+  it('omits global-only context fields for guild registrations and retains them globally', async () => {
+    const item = command('travel', {
+      data: {
+        toJSON: () => ({
+          name: 'travel',
+          description: 'A command',
+          contexts: [0],
+          integration_types: [0],
+        }),
+      },
+    });
+    const registry = { all: new Map([['travel', item]]), enabled: new Map([['travel', item]]) };
+    const discord = api();
+    await synchronizeCommands(discord, scope, registry, signal);
+    expect(discord.replace).toHaveBeenCalledWith(
+      scope,
+      [{ name: 'travel', description: 'A command' }],
+      signal,
+    );
+    await synchronizeCommands(discord, 'global', registry, signal);
+    expect(discord.replace).toHaveBeenLastCalledWith(
+      'global',
+      [{ name: 'travel', description: 'A command', contexts: [0], integration_types: [0] }],
+      signal,
+    );
+  });
   it('replaces the exact scope and removes obsolete remote commands', async () => {
     const discord = api([{ name: 'obsolete', description: 'Old' }]);
     const ping = command();

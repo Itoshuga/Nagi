@@ -23,6 +23,10 @@ export function validateCommand(value: unknown, source: string): asserts value i
     if (command[key] !== undefined && typeof command[key] !== 'boolean')
       throw new CommandLoadError(`${source}: ${key} doit être un booléen.`);
   }
+  for (const key of ['autocomplete', 'component']) {
+    if (command[key] !== undefined && typeof command[key] !== 'function')
+      throw new CommandLoadError(`${source}: ${key} doit être une fonction.`);
+  }
   if (command.requiresProfile === false && (command.ownerOnly || command.adminOnly))
     throw new CommandLoadError(`${source}: une commande protégée doit vérifier le profil Nagi.`);
   if (

@@ -78,7 +78,15 @@ export async function synchronizeCommands(
 ) {
   if (scope !== 'global' && !/^guild:\d{17,20}$/.test(scope))
     throw new Error('Scope Discord invalide.');
-  const desired = [...registry.enabled.values()].map((command) => command.data.toJSON());
+  const desired = [...registry.enabled.values()].map((command) => {
+    const json = command.data.toJSON();
+    // Installation and interaction contexts apply only to global registrations.
+    if (scope.startsWith('guild:')) {
+      delete json.contexts;
+      delete json.integration_types;
+    }
+    return json;
+  });
   const remote = await api.get(scope, signal);
   if (!Array.isArray(remote)) throw new Error('Registre Discord distant invalide.');
   // This application owns its complete command registry in the selected scope.

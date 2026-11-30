@@ -145,6 +145,8 @@ Les commandes initiales sont `/ping`, `/help` et `/status` (admin Nagi). `/ping`
 
 Les autres réponses restent éphémères par défaut. Une commande sans restriction peut déclarer `ephemeral: false` pour une réponse publique et `requiresProfile: false` si elle n’a pas besoin du profil Nagi. Cette dernière option est interdite aux commandes administrateur/propriétaire : leurs permissions sont toujours vérifiées en base. Les refus, commandes désactivées et réponses de maintenance restent privés. `/help` masque les commandes désactivées et celles interdites à l’utilisateur.
 
+Les familles `/trip` et `/place` ajoutent huit actions publiques : liste des voyages, programme d’une journée, programme du jour, ajout d’un lieu, rappels quotidiens, sondage, recherche de fiche et découverte aléatoire. Elles utilisent les voyages du serveur et le catalogue publié, avec autocomplétion et navigation interactive. Les [commandes de voyage Discord](docs/BOT_TRAVEL_COMMANDS.md) détaillent les options, les permissions, la migration et le fonctionnement des rappels. Le bot utilise également `NEXT_PUBLIC_APP_URL` pour ses liens vers Nagi.
+
 Pour ajouter une commande, créer un module `.ts` dans un sous-dossier de `apps/bot/src/commands`, avec un export par défaut conforme à `NagiCommand` :
 
 ```ts

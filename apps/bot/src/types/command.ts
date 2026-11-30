@@ -1,5 +1,7 @@
 import type {
   ChatInputCommandInteraction,
+  AutocompleteInteraction,
+  MessageComponentInteraction,
   Client,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
@@ -15,6 +17,7 @@ export interface CommandContext {
   scope: string;
   /** REST round trip for Discord's initial interaction acknowledgement. */
   acknowledgementLatencyMs?: number;
+  appUrl?: string;
 }
 export interface NagiCommand {
   name: string;
@@ -30,4 +33,10 @@ export interface NagiCommand {
   requiresProfile?: boolean;
   data: { toJSON(): RESTPostAPIChatInputApplicationCommandsJSONBody };
   execute(interaction: ChatInputCommandInteraction, context: CommandContext): Promise<void>;
+  autocomplete?(
+    interaction: AutocompleteInteraction,
+    context: CommandContext,
+    signal: AbortSignal,
+  ): Promise<{ name: string; value: string }[]>;
+  component?(interaction: MessageComponentInteraction, context: CommandContext): Promise<void>;
 }

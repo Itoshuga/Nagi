@@ -1,4 +1,5 @@
 import { z } from 'zod';
+export * from './trip-order';
 import { slugSchema, snowflakeSchema } from './identifiers';
 export { describeError } from './diagnostics';
 export { slugSchema, snowflakeSchema } from './identifiers';
@@ -87,6 +88,7 @@ export const serviceEnvSchema = z
   });
 export const botEnvSchema = serviceEnvSchema.extend({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_APP_URL: publicEnvSchema.shape.NEXT_PUBLIC_APP_URL,
   DISCORD_BOT_TOKEN: z.string().min(20),
 });
 export type ServiceEnv = z.infer<typeof serviceEnvSchema>;

@@ -1284,6 +1284,7 @@ export type Database = {
     Functions: {
       account_deletion_ready: { Args: Record<PropertyKey, never>; Returns: boolean; };
       acquire_bot_lease: { Args: { p_application_id: string; p_scope: string; p_instance: string }; Returns: string; };
+      bot_command: { Args: { p_application: string; p_guild: string; p_discord: string; p_permissions: string; p_action: string; p_data?: Json | null }; Returns: Json; };
       can_create_guild_trip: { Args: { p_guild_id: string }; Returns: boolean; };
       can_edit_guild_trip: { Args: { p_trip_id: string }; Returns: boolean; };
       can_read_image_visit: { Args: { p_trip: string; p_visit: string }; Returns: boolean; };
@@ -1298,11 +1299,13 @@ export type Database = {
       catalog_save_relation_type: { Args: { p_id: string; p_data: Json }; Returns: string; };
       catalog_search_key: { Args: { value: string }; Returns: string; };
       catalog_toggle_relation_type: { Args: { p_id: string; p_enabled: boolean; p_expected: string }; Returns: undefined; };
+      claim_bot_reminders: { Args: { p_application: string; p_guild?: string | null }; Returns: Json; };
       claim_bot_sync: { Args: { p_application_id: string; p_scope: string; p_token: string }; Returns: Database['public']['Tables']['bot_sync_requests']['Row'][]; };
       claim_discord_refresh: { Args: { p_user_id: string; p_version: number; p_lease: string }; Returns: boolean; };
       configure_owners: { Args: { p_ids: (string)[] }; Returns: undefined; };
       edit_trip_plan: { Args: { p_guild: string; p_trip: string; p_version: number; p_operation: string; p_data: Json }; Returns: number; };
       enqueue_bot_sync: { Args: { p_application_id: string; p_scope: string; p_reason: string }; Returns: string; };
+      finish_bot_reminder: { Args: { p_id: string; p_token: string; p_status: string; p_message?: string | null; p_error?: string | null }; Returns: undefined; };
       finish_bot_sync: { Args: { p_id: string; p_token: string; p_success: boolean; p_error: string; p_commands: Json }; Returns: undefined; };
       finish_discord_refresh: { Args: { p_user_id: string; p_lease: string; p_encrypted_tokens: string; p_expires_at: string; p_scopes: (string)[] }; Returns: boolean; };
       finish_image_discovery: { Args: { p_key: string; p_lease: string; p_items?: Json | null; p_credits?: number | null; p_error?: string | null; p_retry?: number | null; p_variant_count?: number | null }; Returns: boolean; };

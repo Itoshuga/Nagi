@@ -4,6 +4,7 @@ import { maintenanceEmbed, nagiEmbed } from '../embeds';
 import { commandAccess } from '../middlewares/access';
 import { errorDetails, log } from '../utils/logger';
 import type { CommandContext, NagiCommand } from '../types/command';
+import { travelErrorDescription } from './travel-interactions';
 
 export async function handleInteraction(
   interaction: ChatInputCommandInteraction,
@@ -59,7 +60,8 @@ export async function handleInteraction(
         embeds: [
           nagiEmbed(
             'Une erreur est survenue',
-            'Nagi ne peut pas traiter cette demande pour le moment. Réessayez dans quelques instants.',
+            travelErrorDescription(error) ??
+              'Nagi ne peut pas traiter cette demande pour le moment. Réessayez dans quelques instants.',
           ),
         ],
       })

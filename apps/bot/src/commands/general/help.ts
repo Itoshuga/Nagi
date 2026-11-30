@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { ApplicationCommandOptionType, SlashCommandBuilder } from 'discord.js';
 import { canExecute } from '@nagi/permissions';
 import { nagiEmbed } from '../../embeds';
 import type { NagiCommand } from '../../types/command';
@@ -18,9 +18,19 @@ export default {
     for (const command of commands.values()) {
       if (!command.isEnabled || !canExecute(actor, command)) continue;
       const group = groups.get(command.category) ?? [];
-      group.push(
-        `**/${command.name}** — ${command.description}${command.isMaintenance ? ' · Maintenance' : ''}`,
-      );
+      const subcommands = command.data
+        .toJSON()
+        .options?.filter((option) => option.type === ApplicationCommandOptionType.Subcommand);
+      if (subcommands?.length)
+        for (const sub of subcommands) {
+          group.push(
+            `**/${command.name} ${sub.name}** — ${sub.description}${command.isMaintenance ? ' · Maintenance' : ''}`,
+          );
+        }
+      else
+        group.push(
+          `**/${command.name}** — ${command.description}${command.isMaintenance ? ' · Maintenance' : ''}`,
+        );
       groups.set(command.category, group);
     }
     const embed = nagiEmbed(
